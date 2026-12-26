@@ -1,9 +1,14 @@
 package command
 
-// SplitDelim is the -d flag: field delimiter for splitting.
-// When set, bytes.Split is used. When unset, bytes.Fields (whitespace) is used.
+import gloo "github.com/gloo-foo/framework"
+
+// Option is one setting of [Split]. The option is [SplitDelim].
+type Option = gloo.Option[Settings]
+
+// SplitDelim is the text between two fields (-d). Default: blank space.
 type SplitDelim string
 
+// The delimiters that are used most.
 const (
 	SplitDelimColon     SplitDelim = ":"
 	SplitDelimComma     SplitDelim = ","
@@ -16,22 +21,8 @@ const (
 	SplitDelimTab       SplitDelim = "\t"
 )
 
-type flags struct {
-	delimiter []byte
-}
+// Settings is what the options of one [Split] call select.
+type Settings struct{ delimiter SplitDelim }
 
-// fold partitions opts: split's own option values are folded into the flag
-// set, and every other argument is passed through unchanged for the
-// framework's positional classifier.
-func fold(opts []any) (flags, []any) {
-	var f flags
-	rest := make([]any, 0, len(opts))
-	for _, o := range opts {
-		if d, ok := o.(SplitDelim); ok {
-			f.delimiter = []byte(d)
-			continue
-		}
-		rest = append(rest, o)
-	}
-	return f, rest
-}
+// Configure sets the text between two fields.
+func (v SplitDelim) Configure(Settings) Settings { return Settings{delimiter: v} }

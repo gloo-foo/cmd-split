@@ -11,8 +11,11 @@ import (
 	command "github.com/gloo-foo/cmd-split"
 )
 
+// Option is one setting of [Split].
+type Option = command.Option
+
 // Split re-exports the constructor.
-func Split(opts ...any) gloo.Command[[]byte, []byte] { return command.Split(opts...) }
+func Split(options ...Option) gloo.Command[[]byte, []byte] { return command.Split(options...) }
 
 // -d flag: field delimiter
 type Delim = command.SplitDelim
